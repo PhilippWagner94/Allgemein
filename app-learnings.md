@@ -1,12 +1,12 @@
 # App-Learnings (übergreifend)
 
-Startpunkt für neue App-Projekte. Stand: 01.12.2026 (ergänzt um Lehren aus Anwesenheit, Wettkampf, Material, Spielesammlung, Schlagwörter).
+Startpunkt für neue App-Projekte. Stand: 01.12.2026 (ergänzt um Lehren aus Anwesenheit, Wettkampf, Material, Spielesammlung, Schlagwörter sowie Inhaltsausbau und Wörterbuch der Japanisch-App).
 Quellen: README, Backup- und Konzeptdateien, `package.json`, Ordnerstruktur und Commit-Historie von `japanischApp` und `Unterrichtsorganizer`.
 Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine Schlussfolgerung daraus.
 
 ## 1. Übersicht der Apps
 - **日本語 Lern-App**: https://github.com/PhilippWagner94/japanischApp
-  - Japanisch-Lern-PWA als Duolingo-Ersatz: 43 Lektionen à 10 Übungen, Wiederholungssystem (SRS), Kanji-Werkstatt, Wörterbuch, Sprachausgabe und Spracherkennung über die Browser-APIs.
+  - Japanisch-Lern-PWA als Duolingo-Ersatz: 43 Lektionen à 10 Übungen (588 Inhaltswörter), Wiederholungssystem (SRS), Kanji-Werkstatt, durchsuchbares Wörterbuch, Sprachausgabe und Spracherkennung über die Browser-APIs.
   - Stack: React 18, TypeScript, Vite, vite-plugin-pwa. Daten in `localStorage`.
   - Status: aktiv genutzt, Version 2.2 (README, PROJEKT-BACKUP.md).
 - **Unterrichtsorganizer**: https://github.com/PhilippWagner94/Unterrichtsorganizer
@@ -101,3 +101,16 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 12. Jede spätere Änderung an Standarddaten als einmalige Migration mit Einstellungs-Flag anlegen, damit bestehende Installationen sie bekommen.
 13. Urheberrechtlich geschütztes Material nie ins öffentliche Repo, sondern als private Importdatei ausliefern.
 14. Daten, die ein Autosave-Hook hält, nur über diesen Hook ändern.
+
+## 8. Learnings aus dem Inhaltsausbau (Japanisch, Nov/Dez 2026)
+Ergänzt aus der laufenden Arbeit an `japanischApp` (Lektionen c23–c37, Wörterbuch, Werkstatt).
+- **Inhalte prüfen wie Code.** Ein kleines Skript (vite-node) liest die Datendateien und meldet: Wörter in Sätzen, Texten und Dialogen, die vorher nie eingeführt wurden; doppelte Wörter über Lektionen hinweg; fehlende Kanji-Einträge. Es fand bei jedem neuen Block Fehler, die Tests nicht sehen. **(abgeleitet)** Bei jeder inhaltsgetriebenen App früh so einen Prüfer bauen.
+- **Eindeutige Schlüssel für Lerninhalte.** Karten sind über die Kana-Schreibung identifiziert (`w:<kana>`). Gleichlautende Wörter werden dadurch stillschweigend ignoriert. **(abgeleitet)** Entweder Homographen vermeiden oder von Anfang an eine eigene ID pro Eintrag vergeben.
+- **Inhalt in neue Dateien, nicht in alte.** Neue Lektionen kommen als `lessons5.ts`, `lessons6.ts` … und werden in `data/index.ts` registriert. Dadurch bleiben Diffs klein und alte Daten unangetastet.
+- **Tests, die Strukturregeln erzwingen.** `slots.test.ts` verlangt pro Lektion 10 Übungen und 18–32 Fragen und baut alle Werkstatt-Einheiten. Neue Inhalte, die gegen die Regeln verstoßen, fallen sofort auf.
+- **Browser-Bot als Abnahme nach jedem größeren Schritt.** Spielt alle Lektionen, Werkstatt, Einstufungstest und Ansichten durch und meldet Konsolenfehler. Testbuild dafür mit `BASE_PATH=/` bauen, sonst bleibt die Seite leer (der produktive Base-Pfad ist `/<Repo-Name>/`).
+- **Nachschlagewerk früh einplanen.** Sobald eine Lern-App mehr als ~200 Einträge hat, will der Nutzer nachschlagen: Suche über Deutsch, Schrift und Umschrift, Standardfilter „nur Gelerntes“ mit Schalter für alles, Detail mit Beispielsatz und Lernstand. Es nutzt nur vorhandene Daten (`Items`, Lektionen) und braucht keinen neuen Speicher.
+- **Kleine Hilfsfunktionen mit Sonderfällen testen.** Die Umschrift (`romaOf`) hat kleines っ (Verdopplung) falsch ausgegeben, bis das Wörterbuch es sichtbar machte. Unit-Test für Sonderfälle ergänzen.
+- **Nutzer-Rückmeldungen sind die Roadmap.** Reihenfolge der Wünsche in diesem Projekt: Lektionen kürzen, neue Wörter zuerst einführen, Training ohne Ton, bildhafte Kanji-Lektionen, mehr Wortschatz (Vergleich: ca. 500 Wörter in der Konkurrenz-App), Wörterbuch. **(abgeleitet)** Nach jedem Block kurz die offenen Punkte nennen, damit der Nutzer priorisieren kann.
+- **Doku-Routine pro Push.** Jede Version bekommt einen Abschnitt in `PROJEKT-BACKUP.md` (Neues, Zahlen, Offenes) und die README-Zahlen werden angepasst. Der Commit-Text nennt die Inhalte, damit die Historie lesbar bleibt.
+- **Datenmodell, das sich bewährt hat (Lern-Apps):** Wort `[kana, kanji, de, emoji]`, Satz als `|`-getrennte Token mit `日本[にほん]`-Lesungen, Lektion als eine Datei-Struktur mit Wörtern, Sätzen, Grammatik, Lesetext, Hörtext und Dialog. Daraus erzeugt der Code alle Übungstypen.
