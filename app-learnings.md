@@ -1,6 +1,6 @@
 # App-Learnings (übergreifend)
 
-Startpunkt für neue App-Projekte. Stand: 01.12.2026.
+Startpunkt für neue App-Projekte. Stand: 01.12.2026 (ergänzt um Lehren aus Anwesenheit, Wettkampf, Material, Spielesammlung, Schlagwörter).
 Quellen: README, Backup- und Konzeptdateien, `package.json`, Ordnerstruktur und Commit-Historie von `japanischApp` und `Unterrichtsorganizer`.
 Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine Schlussfolgerung daraus.
 
@@ -31,6 +31,11 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **Backup- bzw. Projektdatei für Claude** (`PROJEKT-BACKUP.md`, `KONZEPT.md`, `HANDBUCH.md`): Sie hält Stand, Entscheidungen und Konventionen für neue Chats fest.
 - **Mobile-Muster**: Navigation unten, große Tippflächen, Safe-Area. Sortieren mit ▲▼-Knöpfen statt Ziehen, weil Ziehen auf iOS unzuverlässig ist (README Unterricht).
 - **Automatischer Browser-Testlauf (Playwright)**, der alle Lektionen durchspielt. Er war der Abnahmetest für den Umbau auf Version 2.0.
+- **Einmalige Migrationen per Einstellungs-Flag** (Unterricht, `db/seed.ts`: `ergaenzung-basistests`, `ergaenzung-tags-v1`). Neue Standarddaten oder Aufräumaktionen erreichen so auch bestehende Installationen, ohne Gelöschtes oder Bearbeitetes erneut anzulegen. **(abgeleitet)** Jede Datenänderung an Standardinhalten gehört in eine solche Migration.
+- **Import normalisiert Daten mit** (Unterricht, `lib/material.ts` ruft `lib/tags.ts` auf). Dadurch funktionieren auch ältere Exportdateien mit dem neuen Schema.
+- **Urheberrechtlich geschützte Inhalte als private Importdatei statt ins öffentliche Repo** (Spielesammlung als JSON im App-Exportformat, direkt an den Nutzer geschickt). Das Verfahren war: PDF-Text per Skript parsen, auf Datenmodell abbilden, Ergebnis im Pipeline-Lauf prüfen (Anzahl, doppelte IDs, zu kurze oder zu lange Felder).
+- **Smoke-Test mit Playwright, Testdaten direkt per IndexedDB eingespielt.** Schnell und ohne Klickstrecke für die Einrichtung. Dabei fallen falsche Annahmen über das Datenmodell sofort auf (z. B. fehlende Pflichtfelder wie `einschulungsjahr`).
+- **Neue Funktion zuerst als reine Funktion in `lib/` mit Test, dann die Oberfläche** (Anwesenheit, Wettkampf-Checkliste, Schlagwörter, Material-PDF). Die Oberfläche bleibt dünn.
 
 ## 4. Was ich nicht nochmal machen würde
 - **Dateien per Web-Upload ins Repo laden.** Woran erkennbar: viele „Add files via upload“-Commits, ein „Delete japanisch-app directory“ (falscher Unterordner) und ein „Delete test.txt“. Erst mit Git-Push durch Claude wurde die Historie sauber.
@@ -40,6 +45,12 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **Build-Artefakte einchecken**: `tsconfig.tsbuildinfo` musste wieder entfernt werden (Commit „Build-Cache aus Versionskontrolle entfernt“).
 - **Dexie-Abfragen auf nicht indizierte Felder** (`orderBy('sortierung')` ohne Index) führten zu einem schwarzen Bildschirm (Fix-Commit 3bdaa6e). Seitdem gibt es eine `Fehlergrenze.tsx`.
 - **Freie Schlagwörter**: Sie wurden auf 14 feste Tags mit Migration zusammengefasst (Commit 28.11.). **(abgeleitet)** Feste Kategorien von Anfang an vorgeben.
+  - Zusatz: Bei importierten Daten (150 Spiele) war die Wucherung am größten. Importierte Rohdaten immer auf die feste Liste abbilden, bevor sie in die App kommen.
+- **Direkt in die Datenbank schreiben, während ein Autosave-Hook dieselbe Zeile hält.** Der Hook schreibt später seine ältere Kopie zurück und überschreibt die Änderung (Anwesenheit in der Einheit). Lösung: Änderungen über das `set` des Hooks leiten (Komponente bekommt einen `speichernAls`-Callback).
+- **Hooks nach einem frühen `return`.** Alle `useState`, `useLiveQuery` und `useEffect` gehören vor die ersten Abbrüche („Lädt …“, „nicht gefunden“). Abgeleitete Werte danach berechnen.
+- **Seitentitel nur als Text.** Für ein klickbares Titelelement (Monatsauswahl) musste `Page.title` auf `ReactNode` erweitert werden. **(abgeleitet)** Titel-Props gleich als `ReactNode` anlegen.
+- **Emojis in PDFs.** jsPDF mit Helvetica kann Umlaute und ß, aber keine Emojis. In PDF-Texten darauf verzichten.
+- **Feste Zeitfenster in Tests** (z. B. „letzte 7 Tage“): Testdaten relativ zum Stichtag wählen, sonst schlägt der Test an einer Grenze fehl.
 
 ## 5. Wiederverwendbare Bausteine
 - **Deploy-Workflow** (Tests, Build, Pages): `.github/workflows/deploy.yml` (beide Repos identisch)
@@ -57,6 +68,13 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **Wiederholungssystem (SRS)**: `japanischApp/app/src/core/srs.ts`
 - **Quiz-Fragetypen** (Auswahl, Tippen, Ordnen, Zuordnen, Karussell …): `japanischApp/app/src/quiz/questions.tsx`, Player in `app/src/player/Player.tsx`
 - **Toast ohne Bibliothek**: `japanischApp/app/src/ui/toast.tsx`
+- **Anhänge mit Fotos und Dokumenten** (Größenänderung, PDF/Word/Excel bis 20 MB, Öffnen und Teilen): `Unterrichtsorganizer/app/src/components/Anhaenge.tsx`
+- **Feste Schlagwortliste mit Regex-Zuordnung und Migration**: `Unterrichtsorganizer/app/src/lib/tags.ts`, `db/seed.ts`
+- **Abhak-Liste mit Verknüpfung zu einer Aufgabe** (Material beschaffen/erstellen): `Unterrichtsorganizer/app/src/features/bibliothek/MaterialTab.tsx`
+- **Namensliste mit Status und Verhaltenshinweisen, Hinweis in der Folgestunde**: `Unterrichtsorganizer/app/src/features/anwesenheit/AnwesenheitSheet.tsx`, `lib/anwesenheit.ts`
+- **Checkliste pro Teilnehmer mit automatischem Abgleich, Kopieren, Schnellauswahl**: `Unterrichtsorganizer/app/src/lib/wettkampf.ts`
+- **Mehrfachauswahl-Filter (UND-Verknüpfung)**: `Unterrichtsorganizer/app/src/features/bibliothek/filter.ts`
+- **Material-Export als importierbare Datei und als PDF**: `Unterrichtsorganizer/app/src/lib/material.ts`, `lib/materialPdf.ts`
 
 ## 6. Unterschiede zwischen den Apps
 | Thema | Japanisch | Unterricht | Besser **(abgeleitet)** |
@@ -79,3 +97,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 8. Fachlogik in `lib/` als reine Funktionen mit Tests. Inhalte als typisierte `data/*.ts`.
 9. Nur per Git committen, keine Web-Uploads. Kleine Commits mit sprechender Nachricht.
 10. Früh auf dem echten Gerät testen (iOS: kein Ziehen, getrennter Speicher je Home-Bildschirm-App). Kurze Einheiten bevorzugen.
+11. Auswahllisten (Schlagwörter, Kategorien) als feste Liste vorgeben, freie Eingabe nur als Ergänzung. Importe auf diese Liste abbilden.
+12. Jede spätere Änderung an Standarddaten als einmalige Migration mit Einstellungs-Flag anlegen, damit bestehende Installationen sie bekommen.
+13. Urheberrechtlich geschütztes Material nie ins öffentliche Repo, sondern als private Importdatei ausliefern.
+14. Daten, die ein Autosave-Hook hält, nur über diesen Hook ändern.
