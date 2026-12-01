@@ -1,7 +1,7 @@
 # App-Learnings (übergreifend)
 
-Startpunkt für neue App-Projekte. Stand: 01.12.2026 (ergänzt um Lehren aus Anwesenheit, Wettkampf, Material, Spielesammlung, Schlagwörter sowie Inhaltsausbau und Wörterbuch der Japanisch-App).
-Quellen: README, Backup- und Konzeptdateien, `package.json`, Ordnerstruktur und Commit-Historie von `japanischApp` und `Unterrichtsorganizer`.
+Startpunkt für neue App-Projekte. Stand: 01.12.2026 (ergänzt um Lehren aus Anwesenheit, Wettkampf, Material, Spielesammlung, Schlagwörter, Inhaltsausbau und Wörterbuch der Japanisch-App sowie der Weltreise-App).
+Quellen: README, Backup- und Konzeptdateien, `package.json`, Ordnerstruktur und Commit-Historie von `japanischApp`, `Unterrichtsorganizer` und `Weltreise`.
 Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine Schlussfolgerung daraus.
 
 ## 1. Übersicht der Apps
@@ -13,6 +13,10 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
   - Planungs-PWA für Grundschul-Sport in Sachsen: Jahresplan, Kalender, Klassen, Noten, Spiele, Wettkämpfe, Arbeitszeit, Foto-Import mit lokaler OCR.
   - Stack: React 18, TypeScript, Vite, PWA, Dexie (IndexedDB), jsPDF, tesseract.js.
   - Status: in aktiver Entwicklung (28 Commits seit 26.11.2026). Hauptgerät ist das iPhone (KONZEPT.md).
+- **Weltreise**: https://github.com/PhilippWagner94/Weltreise
+  - Gemeinsame Reise-PWA für zwei Personen (iPhone und Android): Globus mit Ländern, Regionen und Orten, Reiseverlauf mit Routen (Flugbögen, Seewege), Reisepläne aus Claude, Statistik, Wunschliste mit Match, Ausgaben, Tagebuch, Lieblingsorte.
+  - Stack: React 18, TypeScript, Vite, PWA, MapLibre GL 5 (Globus), OpenFreeMap, Natural Earth. Daten in `localStorage`, Abgleich über ein privates GitHub-Repo.
+  - Status: Version 0.7.0 (01.12.2026), alle Konzept-Phasen umgesetzt (PROJEKT-BACKUP.md).
 
 ## 2. Bevorzugter Tech-Stack
 - **React 18 + TypeScript (strict) + Vite 5**, Tests mit **Vitest**. In beiden Apps identisch, gleiche Versionen in `app/package.json`.
@@ -20,6 +24,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **react-router-dom mit HashRouter**. **(abgeleitet)** Der HashRouter wurde gewählt, weil GitHub Pages ohne Server-Rewrites auskommen muss.
 - **Hosting: GitHub Pages über GitHub Actions.** Der Workflow `deploy.yml` führt `npm ci`, `npm test` und `npm run build` aus und veröffentlicht dann.
 - **Kein Server, kein Login, keine KI-Dienste; alle Daten bleiben lokal.** So in beiden READMEs. Grund: Datenschutz (Schülerdaten) und kostenlos.
+  - Ausnahme Weltreise: Zwei Personen brauchen einen gemeinsamen Stand. Lösung ohne eigenen Server: öffentliches Code-Repo plus **privates Daten-Repo**, das die App über die GitHub-API liest und schreibt (siehe Abschnitt 9).
 - **Speicher:** Dexie/IndexedDB bei vielen verknüpften Daten und Bildern (Unterricht). `localStorage` mit einem JSON-Objekt bei kleinem Zustand (Japanisch).
 
 ## 3. Was gut funktioniert hat
@@ -75,6 +80,14 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **Checkliste pro Teilnehmer mit automatischem Abgleich, Kopieren, Schnellauswahl**: `Unterrichtsorganizer/app/src/lib/wettkampf.ts`
 - **Mehrfachauswahl-Filter (UND-Verknüpfung)**: `Unterrichtsorganizer/app/src/features/bibliothek/filter.ts`
 - **Material-Export als importierbare Datei und als PDF**: `Unterrichtsorganizer/app/src/lib/material.ts`, `lib/materialPdf.ts`
+- **Abgleich zweier Geräte über ein privates GitHub-Repo** (lesen, zusammenführen, schreiben mit `sha`, Konflikt wiederholen, Token-Test): `Weltreise/app/src/lib/githubSync.ts`, Auslöser in `app/src/store/sync.ts`
+- **Zusammenführen ohne Server** (pro Datensatz neuer gewinnt, Grabsteine, Checklisten und Einträge einzeln): `Weltreise/app/src/lib/merge.ts`
+- **Datei teilen/einlesen mit Vorschau** (Web Share API, Fallback Download): `Weltreise/app/src/features/mehr/MehrPage.tsx`, `lib/datei.ts`
+- **Karte mit Globus, Offline-Ersatzstil, deutschen Beschriftungen**: `Weltreise/app/src/features/karte/stil.ts`, `Weltkarte.tsx`
+- **Geodaten-Pipeline** (Natural Earth mit mapshaper vereinfachen, Orte, Regionen, Seewege, Prüfungen): `Weltreise/app/scripts/geodaten.mjs`
+- **Ortssuche offline plus online (Photon)**, Punkt-in-Polygon, Großkreisbögen, Seewege (A*/Dijkstra): `Weltreise/app/src/lib/orte.ts`, `regionen.ts`, `route.ts`, `seewege.ts`
+- **SVG-Diagramme ohne Bibliothek** (Linie mit Fadenkreuz, Säulen mit Tooltip, Fortschrittsbalken): `Weltreise/app/src/components/Diagramme.tsx`
+- **Abhak-Liste mit Ergänzen, Umbenennen, Löschen und Abgleich pro Punkt**: `Weltreise/app/src/features/reiseplan/Haken.tsx`
 
 ## 6. Unterschiede zwischen den Apps
 | Thema | Japanisch | Unterricht | Besser **(abgeleitet)** |
@@ -85,6 +98,8 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 | UI-Bausteine | CSS-Klassen pro Ansicht | zentrale `components/ui.tsx` | Unterricht |
 | Tests | Vitest und Browser-Bot | Vitest (Logik, Backup), Smoke-Tests | Kombination |
 | Zielgerät | Android/Chrome | iPhone/Safari | iOS-Einschränkungen immer mitdenken |
+
+Weltreise ordnet sich so ein: Start wie Unterricht (Konzept, Gerüst kopiert), Speicher wie Japanisch (ein JSON in `localStorage`, reicht ohne Fotos), Zielgeräte beide (iPhone und Android), Doku beides (KONZEPT.md und PROJEKT-BACKUP.md), dazu als einzige App ein Abgleich zwischen zwei Personen.
 
 ## 7. Checkliste für eine neue App
 1. Repo-Namen prüfen, bevor die App installiert wird: Er wird Teil der URL und des Speichers.
@@ -101,6 +116,9 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 12. Jede spätere Änderung an Standarddaten als einmalige Migration mit Einstellungs-Flag anlegen, damit bestehende Installationen sie bekommen.
 13. Urheberrechtlich geschütztes Material nie ins öffentliche Repo, sondern als private Importdatei ausliefern.
 14. Daten, die ein Autosave-Hook hält, nur über diesen Hook ändern.
+15. Nutzen mehrere Personen die App: Abgleich von Anfang an mitdenken (IDs als UUID, `geaendert`/`geaendertVon` an jedem Datensatz, Löschen als Grabstein), auch wenn der Abgleich erst in Phase 2 kommt.
+16. Private Daten nie ins öffentliche Repo: `.gitignore` gleich mit `*.xlsx` und den Datenformaten der App anlegen.
+17. Die `app-learnings.md` am Ende jedes Projekt-Blocks fortschreiben, nicht erst auf Nachfrage.
 
 ## 8. Learnings aus dem Inhaltsausbau (Japanisch, Nov/Dez 2026)
 Ergänzt aus der laufenden Arbeit an `japanischApp` (Lektionen c23–c37, Wörterbuch, Werkstatt).
@@ -114,3 +132,20 @@ Ergänzt aus der laufenden Arbeit an `japanischApp` (Lektionen c23–c37, Wörte
 - **Nutzer-Rückmeldungen sind die Roadmap.** Reihenfolge der Wünsche in diesem Projekt: Lektionen kürzen, neue Wörter zuerst einführen, Training ohne Ton, bildhafte Kanji-Lektionen, mehr Wortschatz (Vergleich: ca. 500 Wörter in der Konkurrenz-App), Wörterbuch. **(abgeleitet)** Nach jedem Block kurz die offenen Punkte nennen, damit der Nutzer priorisieren kann.
 - **Doku-Routine pro Push.** Jede Version bekommt einen Abschnitt in `PROJEKT-BACKUP.md` (Neues, Zahlen, Offenes) und die README-Zahlen werden angepasst. Der Commit-Text nennt die Inhalte, damit die Historie lesbar bleibt.
 - **Datenmodell, das sich bewährt hat (Lern-Apps):** Wort `[kana, kanji, de, emoji]`, Satz als `|`-getrennte Token mit `日本[にほん]`-Lesungen, Lektion als eine Datei-Struktur mit Wörtern, Sätzen, Grammatik, Lesetext, Hörtext und Dialog. Daraus erzeugt der Code alle Übungstypen.
+
+## 9. Learnings aus der Weltreise-App (Dez 2026)
+Ergänzt aus `Weltreise` (Versionen 0.1 bis 0.7 an einem Tag, `docs/PROJEKT-BACKUP.md`).
+- **Abgleich ohne eigenen Server über ein privates Repo.** Code im öffentlichen Repo (GitHub Pages braucht das im Gratis-Plan), Daten als `reisen.json` im privaten Repo. Ein gemeinsamer fine-grained Token, nur für dieses Repo und nur „Contents: Read and write“; die zweite Person braucht kein GitHub-Konto. Ablauf: lesen (mit `sha`) → zusammenführen → schreiben mit altem `sha`; bei 409/422 neu beginnen. Die Git-Historie ist nebenbei ein Backup.
+- **Zusammenführen in drei Stufen.** Pro Datensatz gewinnt die neuere Änderung (`geaendert`); was gleichzeitig auf beiden Handys passiert, wird feiner zusammengeführt: Checklisten-Haken pro Punkt, Bewertungen pro Person, Ausgaben/Tagebuch/Lieblingsorte als Vereinigung pro Eintrag. Löschen immer als Grabstein, sonst kommt es beim nächsten Abgleich zurück. Alles als reine Funktion in `merge.ts` mit Tests „beide Handys gleichzeitig“.
+- **Dateien von Claude als Importweg für Inhalte.** Reisepläne entstehen im Chat und kommen als `*.weltreise.json` (gleiches Format wie die Sync-Datei) in die App. Wichtig: Eine Datei mit `von: "claude"` muss beim Einlesen als neueste Fassung gelten, sonst wird sie still ignoriert, sobald in der App etwas geändert wurde. In der App ergänzte Punkte (`eigen: true`) überleben eine neue Fassung. Format und ID-Regeln stehen in `docs/PLAN-FORMAT.md`, damit auch ein neuer Chat passende Dateien erzeugt.
+- **Einlesen mit Vorschau.** Vor dem Übernehmen zeigen, was sich ändert („Plan: 3 Tage geändert, eure Häkchen bleiben“). Beim Vergleich Zeitstempel ignorieren, sonst meldet jede Datei „geändert“.
+- **Geodaten vorher aufbereiten und einchecken.** Skript lädt Natural Earth, vereinfacht mit mapshaper, prüft (Anzahl, doppelte IDs, Namen) und schreibt kompakte Dateien nach `public/geo/`. Große Daten (Regionen 2 MB) erst bei Bedarf laden. Länder immer über ISO-Codes verknüpfen, nie über Namen (im R-Vorgänger scheiterte der Join still an Namensvarianten). Für alte Namen Aliase pflegen.
+- **Vereinfachen kann Daten verschlucken.** `-filter-slivers` hat 883 kleine Regionen gelöscht; erst ein Browser-Test fiel darüber. **(abgeleitet)** Nach jedem Vereinfachen zählen, wie viele Flächen leer sind.
+- **Freie Daten haben Lücken, Plausibilitätsprüfung einbauen.** Das Seewegenetz verband kleine Inseln mit falschen Linien (Tortola → Antigua 4.252 statt ca. 400 km). Lösung: mehrere nahe Anbindungspunkte und „länger als 3× Luftlinie → einfache Linie“. Ein Test mit einer echten Route (Dubai → Maskat um Musandam herum) sichert das ab.
+- **Allowlist der Entwicklungsumgebung beachten.** GeoNames, Kartenkacheln und Photon waren gesperrt; GitHub-Raw und npm gingen. Daten deshalb über GitHub/npm beziehen und für Online-Funktionen einen Offline-Ersatz bauen (Ersatzkartenstil, Offline-Ortsliste).
+- **MapLibre-Fallen.** Karte muss `ResizeObserver`/`resize()` bekommen, sonst verzerrt sie nach Größenänderungen. Beschriftungen ohne Glyphen offline nicht möglich → nummerierte Punkte als HTML-Marker. Ein Element mit `position: fixed` bildet einen eigenen Stapelkontext: Sheets gehören außerhalb des Kartencontainers, sonst liegen sie unter der Navigation.
+- **Hooks nur auf oberster Ebene einfügen.** Beim automatischen Einfügen landete ein `useEffect` im `load`-Handler der Karte (Marker-Kommentar kam zweimal vor) → React-Fehler #321. **(abgeleitet)** Beim Patchen per Suchen/Ersetzen eindeutige Anker wählen und danach die Konsole im Browser-Test prüfen.
+- **Smoke-Tests, die Datum und Uhrzeit festlegen** (`page.clock.setFixedTime`) machen „Heute“-Ansichten, Countdown und „Heute vor X Jahren“ testbar. Zwei Browser-Kontexte gegen eine nachgebaute GitHub-API testen den Abgleich zwischen zwei Handys.
+- **Filter-Begriffe mit dem Nutzer klären.** „Nur Franzi“ hieß bei mir „der andere war nie dort“, der Nutzer erwartete zunächst „Franzi war allein dort“. Ein Satz Erklärung pro Filter in der Antwort hat das Missverständnis sofort gelöst.
+- **Kleine Freuden machen die App persönlich**: Wunschliste mit verdeckter Bewertung und ❤️ Match, „Heute vor X Jahren“, Jahresrückblick, Valentinstag-Punkte mit ❤️. Kosten wenig Logik, werden aber gern genutzt. **(abgeleitet)**
+
