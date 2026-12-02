@@ -25,6 +25,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **Hosting: GitHub Pages über GitHub Actions.** Der Workflow `deploy.yml` führt `npm ci`, `npm test` und `npm run build` aus und veröffentlicht dann.
 - **Kein Server, kein Login, keine KI-Dienste; alle Daten bleiben lokal.** So in beiden READMEs. Grund: Datenschutz (Schülerdaten) und kostenlos.
   - Ausnahme Weltreise: Zwei Personen brauchen einen gemeinsamen Stand. Lösung ohne eigenen Server: öffentliches Code-Repo plus **privates Daten-Repo**, das die App über die GitHub-API liest und schreibt (siehe Abschnitt 9).
+- **Privates Daten-Repo für alle Apps: [PhilippWagner94/Apps_privat](https://github.com/PhilippWagner94/Apps_privat).** Dort können Backups, Speicherstände und der Abgleich zwischen Geräten oder Personen jeder App liegen. Einzige Regel: **jede App legt ihre JSON-Datei unter einem eindeutigen Namen ab**, am besten in einem eigenen Ordner (`weltreise/reisen.json`, später z. B. `japanisch/stand.json`). Zugriff über einen fine-grained Token, nur für dieses Repo, „Contents: Read and write“. Der Token gilt für das ganze Repo; Franzi darf ausdrücklich alles sehen. Repo-Name und Pfad stehen in der App an einer Stelle (Weltreise: `REPO` in `app/src/lib/githubSync.ts`).
 - **Speicher:** Dexie/IndexedDB bei vielen verknüpften Daten und Bildern (Unterricht). `localStorage` mit einem JSON-Objekt bei kleinem Zustand (Japanisch).
 
 ## 3. Was gut funktioniert hat
@@ -80,7 +81,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **Checkliste pro Teilnehmer mit automatischem Abgleich, Kopieren, Schnellauswahl**: `Unterrichtsorganizer/app/src/lib/wettkampf.ts`
 - **Mehrfachauswahl-Filter (UND-Verknüpfung)**: `Unterrichtsorganizer/app/src/features/bibliothek/filter.ts`
 - **Material-Export als importierbare Datei und als PDF**: `Unterrichtsorganizer/app/src/lib/material.ts`, `lib/materialPdf.ts`
-- **Abgleich zweier Geräte über ein privates GitHub-Repo** (lesen, zusammenführen, schreiben mit `sha`, Konflikt wiederholen, Token-Test): `Weltreise/app/src/lib/githubSync.ts`, Auslöser in `app/src/store/sync.ts`
+- **Abgleich zweier Geräte über das private Repo `Apps_privat`** (lesen, zusammenführen, schreiben mit `sha`, Konflikt wiederholen, Token-Test, einmaliger Umzug von einem alten Pfad): `Weltreise/app/src/lib/githubSync.ts`, Auslöser in `app/src/store/sync.ts`. Für eine neue App `REPO.pfad` auf den eigenen Ordner setzen.
 - **Zusammenführen ohne Server** (pro Datensatz neuer gewinnt, Grabsteine, Checklisten und Einträge einzeln): `Weltreise/app/src/lib/merge.ts`
 - **Datei teilen/einlesen mit Vorschau** (Web Share API, Fallback Download): `Weltreise/app/src/features/mehr/MehrPage.tsx`, `lib/datei.ts`
 - **Karte mit Globus, Offline-Ersatzstil, deutschen Beschriftungen**: `Weltreise/app/src/features/karte/stil.ts`, `Weltkarte.tsx`
@@ -116,9 +117,10 @@ Weltreise ordnet sich so ein: Start wie Unterricht (Konzept, Gerüst kopiert), S
 12. Jede spätere Änderung an Standarddaten als einmalige Migration mit Einstellungs-Flag anlegen, damit bestehende Installationen sie bekommen.
 13. Urheberrechtlich geschütztes Material nie ins öffentliche Repo, sondern als private Importdatei ausliefern.
 14. Daten, die ein Autosave-Hook hält, nur über diesen Hook ändern.
-15. Nutzen mehrere Personen die App: Abgleich von Anfang an mitdenken (IDs als UUID, `geaendert`/`geaendertVon` an jedem Datensatz, Löschen als Grabstein), auch wenn der Abgleich erst in Phase 2 kommt.
-16. Private Daten nie ins öffentliche Repo: `.gitignore` gleich mit `*.xlsx` und den Datenformaten der App anlegen.
-17. Die `app-learnings.md` am Ende jedes Projekt-Blocks fortschreiben, nicht erst auf Nachfrage.
+15. Backup, Speicherstand oder Abgleich gebraucht? `Apps_privat` nutzen, mit eigenem Ordner und eindeutigem Dateinamen für die App. Kein neues privates Repo anlegen.
+16. Nutzen mehrere Personen die App: Abgleich von Anfang an mitdenken (IDs als UUID, `geaendert`/`geaendertVon` an jedem Datensatz, Löschen als Grabstein), auch wenn der Abgleich erst in Phase 2 kommt.
+17. Private Daten nie ins öffentliche Repo: `.gitignore` gleich mit `*.xlsx` und den Datenformaten der App anlegen.
+18. Die `app-learnings.md` am Ende jedes Projekt-Blocks fortschreiben, nicht erst auf Nachfrage.
 
 ## 8. Learnings aus dem Inhaltsausbau (Japanisch, Nov/Dez 2026)
 Ergänzt aus der laufenden Arbeit an `japanischApp` (Lektionen c23–c37, Wörterbuch, Werkstatt).
@@ -135,7 +137,7 @@ Ergänzt aus der laufenden Arbeit an `japanischApp` (Lektionen c23–c37, Wörte
 
 ## 9. Learnings aus der Weltreise-App (Dez 2026)
 Ergänzt aus `Weltreise` (Versionen 0.1 bis 0.7 an einem Tag, `docs/PROJEKT-BACKUP.md`).
-- **Abgleich ohne eigenen Server über ein privates Repo.** Code im öffentlichen Repo (GitHub Pages braucht das im Gratis-Plan), Daten als `reisen.json` im privaten Repo. Ein gemeinsamer fine-grained Token, nur für dieses Repo und nur „Contents: Read and write“; die zweite Person braucht kein GitHub-Konto. Ablauf: lesen (mit `sha`) → zusammenführen → schreiben mit altem `sha`; bei 409/422 neu beginnen. Die Git-Historie ist nebenbei ein Backup.
+- **Abgleich ohne eigenen Server über ein privates Repo.** Code im öffentlichen Repo (GitHub Pages braucht das im Gratis-Plan), Daten als JSON im privaten Repo (anfangs `Weltreise_privat/reisen.json`, seit 0.7.1 das gemeinsame `Apps_privat/weltreise/reisen.json`). Ein gemeinsamer fine-grained Token, nur für dieses Repo und nur „Contents: Read and write“; die zweite Person braucht kein GitHub-Konto. Ablauf: lesen (mit `sha`) → zusammenführen → schreiben mit altem `sha`; bei 409/422 neu beginnen. Die Git-Historie ist nebenbei ein Backup.
 - **Zusammenführen in drei Stufen.** Pro Datensatz gewinnt die neuere Änderung (`geaendert`); was gleichzeitig auf beiden Handys passiert, wird feiner zusammengeführt: Checklisten-Haken pro Punkt, Bewertungen pro Person, Ausgaben/Tagebuch/Lieblingsorte als Vereinigung pro Eintrag. Löschen immer als Grabstein, sonst kommt es beim nächsten Abgleich zurück. Alles als reine Funktion in `merge.ts` mit Tests „beide Handys gleichzeitig“.
 - **Dateien von Claude als Importweg für Inhalte.** Reisepläne entstehen im Chat und kommen als `*.weltreise.json` (gleiches Format wie die Sync-Datei) in die App. Wichtig: Eine Datei mit `von: "claude"` muss beim Einlesen als neueste Fassung gelten, sonst wird sie still ignoriert, sobald in der App etwas geändert wurde. In der App ergänzte Punkte (`eigen: true`) überleben eine neue Fassung. Format und ID-Regeln stehen in `docs/PLAN-FORMAT.md`, damit auch ein neuer Chat passende Dateien erzeugt.
 - **Einlesen mit Vorschau.** Vor dem Übernehmen zeigen, was sich ändert („Plan: 3 Tage geändert, eure Häkchen bleiben“). Beim Vergleich Zeitstempel ignorieren, sonst meldet jede Datei „geändert“.
@@ -148,4 +150,4 @@ Ergänzt aus `Weltreise` (Versionen 0.1 bis 0.7 an einem Tag, `docs/PROJEKT-BACK
 - **Smoke-Tests, die Datum und Uhrzeit festlegen** (`page.clock.setFixedTime`) machen „Heute“-Ansichten, Countdown und „Heute vor X Jahren“ testbar. Zwei Browser-Kontexte gegen eine nachgebaute GitHub-API testen den Abgleich zwischen zwei Handys.
 - **Filter-Begriffe mit dem Nutzer klären.** „Nur Franzi“ hieß bei mir „der andere war nie dort“, der Nutzer erwartete zunächst „Franzi war allein dort“. Ein Satz Erklärung pro Filter in der Antwort hat das Missverständnis sofort gelöst.
 - **Kleine Freuden machen die App persönlich**: Wunschliste mit verdeckter Bewertung und ❤️ Match, „Heute vor X Jahren“, Jahresrückblick, Valentinstag-Punkte mit ❤️. Kosten wenig Logik, werden aber gern genutzt. **(abgeleitet)**
-
+- **Repo umbenennen oder Ablage verschieben ohne Datenverlust.** Die Adresse steht im Code, nicht im Token. Vorgehen: App liest zuerst den neuen Pfad, fehlt er, einmalig den alten (`altePfade`) und schreibt dann an den neuen Ort. Weil alle Daten zusätzlich lokal liegen, schadet auch eine kurze Lücke zwischen Umbenennen und Update nicht.
