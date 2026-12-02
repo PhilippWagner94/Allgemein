@@ -8,7 +8,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **日本語 Lern-App**: https://github.com/PhilippWagner94/japanischApp
   - Japanisch-Lern-PWA als Duolingo-Ersatz: 43 Lektionen à 10 Übungen (588 Inhaltswörter), Wiederholungssystem (SRS), Kanji-Werkstatt, durchsuchbares Wörterbuch, Sprachausgabe und Spracherkennung über die Browser-APIs.
   - Stack: React 18, TypeScript, Vite, vite-plugin-pwa. Daten in `localStorage`.
-  - Status: aktiv genutzt, Version 2.2 (README, PROJEKT-BACKUP.md).
+  - Status: aktiv genutzt, Version 2.3 (README, PROJEKT-BACKUP.md). Seit 2.3 automatisches Cloud-Backup in `Apps_privat/japanisch/stand.json`.
 - **Unterrichtsorganizer**: https://github.com/PhilippWagner94/Unterrichtsorganizer
   - Planungs-PWA für Grundschul-Sport in Sachsen: Jahresplan, Kalender, Klassen, Noten, Spiele, Wettkämpfe, Arbeitszeit, Foto-Import mit lokaler OCR.
   - Stack: React 18, TypeScript, Vite, PWA, Dexie (IndexedDB), jsPDF, tesseract.js.
@@ -82,6 +82,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **Mehrfachauswahl-Filter (UND-Verknüpfung)**: `Unterrichtsorganizer/app/src/features/bibliothek/filter.ts`
 - **Material-Export als importierbare Datei und als PDF**: `Unterrichtsorganizer/app/src/lib/material.ts`, `lib/materialPdf.ts`
 - **Abgleich zweier Geräte über das private Repo `Apps_privat`** (lesen, zusammenführen, schreiben mit `sha`, Konflikt wiederholen, Token-Test, einmaliger Umzug von einem alten Pfad): `Weltreise/app/src/lib/githubSync.ts`, Auslöser in `app/src/store/sync.ts`. Für eine neue App `REPO.pfad` auf den eigenen Ordner setzen.
+- **Cloud-Backup für eine einzelne Person** (Japanisch): `Japanisch/app/src/core/cloud.ts`, Test `cloud.test.ts` mit nachgebauter GitHub-API. Gleiches Muster wie Weltreise, aber der Zusammenführen-Teil ist eine einfache Regel für Lernstände (Fortschritt gewinnt).
 - **Zusammenführen ohne Server** (pro Datensatz neuer gewinnt, Grabsteine, Checklisten und Einträge einzeln): `Weltreise/app/src/lib/merge.ts`
 - **Datei teilen/einlesen mit Vorschau** (Web Share API, Fallback Download): `Weltreise/app/src/features/mehr/MehrPage.tsx`, `lib/datei.ts`
 - **Karte mit Globus, Offline-Ersatzstil, deutschen Beschriftungen**: `Weltreise/app/src/features/karte/stil.ts`, `Weltkarte.tsx`
@@ -151,3 +152,12 @@ Ergänzt aus `Weltreise` (Versionen 0.1 bis 0.7 an einem Tag, `docs/PROJEKT-BACK
 - **Filter-Begriffe mit dem Nutzer klären.** „Nur Franzi“ hieß bei mir „der andere war nie dort“, der Nutzer erwartete zunächst „Franzi war allein dort“. Ein Satz Erklärung pro Filter in der Antwort hat das Missverständnis sofort gelöst.
 - **Kleine Freuden machen die App persönlich**: Wunschliste mit verdeckter Bewertung und ❤️ Match, „Heute vor X Jahren“, Jahresrückblick, Valentinstag-Punkte mit ❤️. Kosten wenig Logik, werden aber gern genutzt. **(abgeleitet)**
 - **Repo umbenennen oder Ablage verschieben ohne Datenverlust.** Die Adresse steht im Code, nicht im Token. Vorgehen: App liest zuerst den neuen Pfad, fehlt er, einmalig den alten (`altePfade`) und schreibt dann an den neuen Ort. Weil alle Daten zusätzlich lokal liegen, schadet auch eine kurze Lücke zwischen Umbenennen und Update nicht.
+
+## 10. Learnings aus dem Cloud-Backup der Japanisch-App (Dez 2026)
+- **Ein Änderungszeitpunkt im Zustand reicht für den Abgleich.** `savedAt` wird bei jedem Speichern gesetzt und steigt streng (`max(jetzt, alt + 1)`), sonst gelten zwei Änderungen in derselben Millisekunde als unverändert. Dazu merkt sich das Gerät die `sha` der zuletzt gesehenen Cloud-Datei. Daraus folgen vier Fälle: nichts geändert, nur lokal geändert (hochladen), nur Cloud geändert (übernehmen), beides (zusammenführen).
+- **Ein Abgleich-Speichern braucht einen stillen Weg** (`saveQuiet`), sonst löst der Abgleich selbst wieder einen Upload aus.
+- **Der Token gehört nicht in den Datenstand.** Eigener `localStorage`-Schlüssel, damit er weder im Export noch in der Cloud-Datei landet.
+- **Zurücksetzen darf die Cloud nicht leeren.** Reset ist nur lokal; der leere Stand wird nicht hochgeladen. Wer die Cloud bewusst ersetzen will, nutzt „Dieses Gerät in die Cloud schreiben“. Die Git-Historie bleibt in jedem Fall als Sicherung.
+- **Alle Apps auf `github.io/…` teilen sich den Ursprung** und damit den `localStorage`. Schlüssel immer mit App-Präfix wählen (`jp-…`, `weltreise:…`).
+- **Die Hilfsfunktionen für die GitHub-API ließen sich fast unverändert übernehmen** (Base64 mit UTF-8, Lesen mit `sha`, großer Datei-Fallback über Blobs, Fehlertexte, Verbindungstest, der vor einem öffentlichen Repo warnt). **(abgeleitet)** Daraus lohnt sich ein gemeinsames Paket, sobald eine dritte App es braucht.
+- **Test mit einer nachgebauten API** (kleines `fetch`-Mock mit sha-Prüfung und Konflikt-Zähler) deckt Erstbackup, neues Gerät, Zusammenführen und Konflikt ohne Netz ab. Ein Browser-Test mit `page.route` auf `api.github.com` prüft die Oberfläche mit zwei Geräten.
