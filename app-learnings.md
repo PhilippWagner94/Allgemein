@@ -8,7 +8,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **日本語 Lern-App**: https://github.com/PhilippWagner94/japanischApp
   - Japanisch-Lern-PWA als Duolingo-Ersatz: 43 Lektionen à 10 Übungen (588 Inhaltswörter), Wiederholungssystem (SRS), Kanji-Werkstatt, durchsuchbares Wörterbuch, Sprachausgabe und Spracherkennung über die Browser-APIs.
   - Stack: React 18, TypeScript, Vite, vite-plugin-pwa. Daten in `localStorage`.
-  - Status: aktiv genutzt, Version 2.3 (README, PROJEKT-BACKUP.md). Seit 2.3 automatisches Cloud-Backup in `Apps_privat/japanisch/stand.json`.
+  - Status: aktiv genutzt, Version 2.4 (README, PROJEKT-BACKUP.md). Seit 2.3 automatisches Cloud-Backup in `Apps_privat/japanisch/stand.json`.
 - **Unterrichtsorganizer**: https://github.com/PhilippWagner94/Unterrichtsorganizer
   - Planungs-PWA für Grundschul-Sport in Sachsen: Jahresplan, Kalender, Klassen, Noten, Spiele, Wettkämpfe, Arbeitszeit, Foto-Import mit lokaler OCR.
   - Stack: React 18, TypeScript, Vite, PWA, Dexie (IndexedDB), jsPDF, tesseract.js.
@@ -163,3 +163,10 @@ Ergänzt aus `Weltreise` (Versionen 0.1 bis 0.7 an einem Tag, `docs/PROJEKT-BACK
 - **Test mit einer nachgebauten API** (kleines `fetch`-Mock mit sha-Prüfung und Konflikt-Zähler) deckt Erstbackup, neues Gerät, Zusammenführen und Konflikt ohne Netz ab. Ein Browser-Test mit `page.route` auf `api.github.com` prüft die Oberfläche mit zwei Geräten.
 - **Apps untereinander verbinden (Weltreise ↔ Notizen, 0.8.0).** Alle Apps liegen unter `philippwagner94.github.io`, Links sind deshalb einfache Pfade (`/Notes/#/…`). Aufgaben klar trennen (Weltreise = Ablauf, Notizen = alle Checklisten) und die Verbindung über **stabile IDs** herstellen (`karibik27`, `karibik27-MMTT`), nie über Titel. Eine App darf den Speicher der anderen nur **lesen** (`localStorage['notizen:daten:v1']`): auf Android teilen sich installierte Apps derselben Domain den Speicher, auf dem iPhone nicht – Anzeigen daraus müssen deshalb optional sein. Neu lesen bei `focus`/`visibilitychange`/`storage`. Die Verbindung in einem eigenen Dokument beschreiben (`Notes/docs/VERBINDUNG-WELTREISE.md`), damit jeder Chat beide Seiten passend baut.
 
+## 11. Learnings aus dem Redesign der Japanisch-App (Dez 2026)
+- **Gestaltung aus dem Thema ableiten statt aus Vorlagen.** Für eine Japan-Reise-Lern-App trägt die Bahnhofsbeschilderung: Linienfarben pro Einheit, Lernpfad als Linienplan, das Stationsschild (駅名標) als Kernelement, Ausgangs-Gelb nur für die eine wichtigste Aktion. Vorher fragen (2–3 Richtungen mit ASCII-Skizze zur Auswahl), dann bauen.
+- **Ein auffälliges Element, Rest ruhig.** Flache Schilder mit 1-px-Rand statt Karten mit weichem Schatten; der Ring fürs Tagesziel wurde durch einen schlichten Balken ersetzt.
+- **Schriften für eine Offline-PWA selbst ausliefern** (`@fontsource/<name>`, nur `latin`-Teilmengen und benötigte Gewichte) und `woff2` in die `globPatterns` von vite-plugin-pwa aufnehmen, sonst fehlt die Schrift offline. Japanische Schrift nicht einbetten (mehrere MB), die Systemschrift reicht.
+- **Umgestalten per Overrides am Ende der CSS-Datei** (Tokens austauschen, dann ein klar markierter Abschnitt) ging schnell und risikoarm; mittelfristig gehören die alten Regeln aufgeräumt.
+- **Browser-Tests hängen an Klassennamen.** Nach dem Umbau fand der Bot `.lesson` nicht mehr. **(abgeleitet)** Für Tests eigene Attribute wie `data-test="station"` setzen, dann überlebt der Test jedes Redesign.
+- **Screenshots in Hell und Dunkel mit festem Teststand** (Lernstand per `localStorage` einspielen) zeigen Layoutfehler sofort, z. B. umbrechende Kennzahlen-Pillen.
