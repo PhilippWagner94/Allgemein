@@ -8,7 +8,7 @@ Kennzeichnung: ohne Zusatz = in den Dateien belegt · **(abgeleitet)** = meine S
 - **日本語 Lern-App**: https://github.com/PhilippWagner94/japanischApp
   - Japanisch-Lern-PWA als Duolingo-Ersatz: 43 Lektionen à 10 Übungen (588 Inhaltswörter), Wiederholungssystem (SRS), Kanji-Werkstatt, durchsuchbares Wörterbuch, Sprachausgabe und Spracherkennung über die Browser-APIs.
   - Stack: React 18, TypeScript, Vite, vite-plugin-pwa. Daten in `localStorage`.
-  - Status: aktiv genutzt, Version 2.4 (README, PROJEKT-BACKUP.md). Seit 2.3 automatisches Cloud-Backup in `Apps_privat/japanisch/stand.json`.
+  - Status: aktiv genutzt, Version 2.5 (README, PROJEKT-BACKUP.md). Seit 2.3 automatisches Cloud-Backup in `Apps_privat/japanisch/stand.json`.
 - **Unterrichtsorganizer**: https://github.com/PhilippWagner94/Unterrichtsorganizer
   - Planungs-PWA für Grundschul-Sport in Sachsen: Jahresplan, Kalender, Klassen, Noten, Spiele, Wettkämpfe, Arbeitszeit, Foto-Import mit lokaler OCR.
   - Stack: React 18, TypeScript, Vite, PWA, Dexie (IndexedDB), jsPDF, tesseract.js.
@@ -170,3 +170,9 @@ Ergänzt aus `Weltreise` (Versionen 0.1 bis 0.7 an einem Tag, `docs/PROJEKT-BACK
 - **Umgestalten per Overrides am Ende der CSS-Datei** (Tokens austauschen, dann ein klar markierter Abschnitt) ging schnell und risikoarm; mittelfristig gehören die alten Regeln aufgeräumt.
 - **Browser-Tests hängen an Klassennamen.** Nach dem Umbau fand der Bot `.lesson` nicht mehr. **(abgeleitet)** Für Tests eigene Attribute wie `data-test="station"` setzen, dann überlebt der Test jedes Redesign.
 - **Screenshots in Hell und Dunkel mit festem Teststand** (Lernstand per `localStorage` einspielen) zeigen Layoutfehler sofort, z. B. umbrechende Kennzahlen-Pillen.
+
+## 12. Learnings aus den Knackpunkten der Japanisch-App (Dez 2026)
+- **Neben dem linearen Lernpfad braucht eine Lern-App einen Ort für Querschnittsthemen**, die in vielen Lektionen vorkommen und immer wieder verwechselt werden (hier: これ/この/ここ, は/が, に/で …). Aufbau pro Thema: Merksatz, Tabelle, Erklärung, Beispiele, Übungsrunde mit Begründung nach jeder Antwort.
+- **Übungen mit nur einer richtigen Antwort schreiben.** Bei Sprache sind oft mehrere Lösungen korrekt (へ statt に, ななじ statt しちじ). Falsche Optionen so wählen, dass sie eindeutig falsch sind, statt eine richtige Alternative als Fehler zu werten.
+- **Vorhandene Bausteine wiederverwenden:** Die Übungsrunde nutzt den bestehenden Player und Fragetyp, der Fortschritt einen vorhandenen Speicherbereich mit eigenem Schlüsselpräfix (`kp:`). Dadurch keine Änderung am Datenformat und am Cloud-Abgleich.
+- **Inhaltstests prüfen Form, nicht Sprache:** genau eine Lücke, eindeutige Optionen, Begründung vorhanden, Tabellen rechteckig. Die sprachliche Richtigkeit bleibt Handarbeit.
